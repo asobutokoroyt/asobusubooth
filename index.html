@@ -292,7 +292,7 @@ footer.site { text-align: center; color: var(--sub); font-size: .8rem; padding: 
 
 // ===================== 設定(秋雨が差し替える) =====================
 const CONFIG = {
-  // 公開用シートの「ウェブに公開」(CSV)のURL。空の間はダミーデータで動く
+  // 公開用シートの「ウェブに公開」(CSV)のURL
   CSV_URL: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRtje4TkzaedjpqTMDCkUBy66depftlBLxSZkO0Gbd9Zfr1xNv-mDwRVziQs9dqr5UC7U7TAPRmiOu4/pub?gid=1065975411&single=true&output=csv',
   // サムネイル画像のファイル名を置くフォルダ(H列がURLでないとき)
   THUMB_DIR: 'assets/thumbs/',
@@ -310,20 +310,6 @@ const HEADERS = {
   tags: 'タグ', thumb: 'サムネイル画像', status: 'ステータス', author: '作者', approvedAt: '承認日時',
 };
 
-// ===================== ダミーデータ =====================
-// [TEST] CSV_URL が空の間だけ使う。中身はすべて架空。リリース時はこのブロックごと消してよい
-const DUMMY_CSV = [ // [TEST]
-  'ID,タイトル,説明,ゲームURL,YouTubeリンク,ジャンル,タグ,サムネイル画像,ステータス,作者,承認日時',
-  'test-dice,テスト用ダミー:ダイスバトル,"【ダミー】サイコロを振って戦うゲームの説明です。\n2行目:改行がそのまま出るかの確認。\n3行目:カンマ, と ""ダブルクォート"" の確認。",https://example.com/dice/,"https://youtu.be/aaaaaaaaaaa\nhttps://www.youtube.com/watch?v=bbbbbbbbbbb",ゲーム,"ダイス,対戦,2人用,短時間",,公開中,テスト作者A,2026-12-10 12:00:00',
-  'test-puzzle,テスト用ダミー:ならべパズル,【ダミー】ブロックをならべて消すパズル。長い説明文がカードで2〜3行に省略されるかを確かめるための、わざと長めにした文章です。ここまで読めたら省略されていません。,https://example.com/puzzle/,,パズル,"1人用,短時間",,テスト版,テスト作者B,2026-12-11 09:30:00',
-  'test-quiz,テスト用ダミー:クイズ早押し,【ダミー】みんなで早押しクイズ。,https://example.com/quiz/,https://www.youtube.com/shorts/ccccccccccc,クイズ,"対戦,大人数",https://invalid.example/not-found.png,公開中,,2026-12-01 18:00:00',
-  'test-tool,テスト用ダミー:配信ツール,【ダミー】配信で使う道具。ゲームURLが空なので「遊ぶ」ボタンは出ない。,,https://example.com/not-youtube,その他システム,"ツール,配信",,公開中,テスト作者C,2026-11-20 10:00:00',
-  'test-bad-url,テスト用ダミー:危ないURL,"【ダミー】ゲームURLが javascript: なので、リンクを出さないことの確認。<b>タグ</b>も文字のまま出る。",javascript:alert(1),,ゲーム,"対戦,ダイス",javascript:alert(1),テスト版,<img src=x onerror=alert(1)>作者,2026-12-05 08:00:00',
-  'test-quiz2,テスト用ダミー:ABCクイズ,【ダミー】全角ＡＢＣで検索しても見つかるかの確認用。,https://example.com/abc/,,クイズ,"１人用,短時間",,公開中,テスト作者A,2026-11-01 08:00:00',
-].join('\n'); // [TEST]
-
-// [TEST] 動作確認用: ?debug=error で読み込み失敗、?debug=slow で読み込みを遅くする
-const DEBUG = new URLSearchParams(location.search).get('debug') || ''; // [TEST]
 
 // ===================== 小さな道具 =====================
 function h(tag, props, ...kids) {
@@ -795,12 +781,7 @@ window.addEventListener('popstate', () => { // 戻る・進むで絞り込みが
 
 // ===================== 読み込み =====================
 async function loadText() {
-  if (DEBUG === 'slow') await new Promise(r => setTimeout(r, 2500)); // [TEST]
-  if (DEBUG === 'error') throw new Error('debug=error'); // [TEST]
-  if (!CONFIG.CSV_URL) { // [TEST] URL未設定の間はダミーデータ
-    await new Promise(r => setTimeout(r, 400)); // [TEST] スケルトンが見えるように少し待つ
-    return DUMMY_CSV; // [TEST]
-  }
+  if (!CONFIG.CSV_URL) throw new Error('CSV_URL が設定されていません');
   const res = await fetch(CONFIG.CSV_URL, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.text();
