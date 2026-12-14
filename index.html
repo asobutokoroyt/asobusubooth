@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: http: data:; connect-src https://docs.google.com https://*.googleusercontent.com; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>あそぶーすぶーす</title>
+<style>
+:root {
+  --blue: #20A4F3; --pink: #FF3C9E; --orange: #FF8A1F; --purple: #9B5CFF; --green: #86D63A; --yellow: #FFD93D;
+  --ink: #26223a; --sub: #5b566e; --bg: #fffaf2; --card: #ffffff; --line: #ece4d6;
+  --radius: 18px;
+  --shadow: 0 3px 10px rgba(70, 45, 20, .08);
+  --shadow-hover: 0 12px 26px rgba(70, 45, 20, .16);
+  --font: "Hiragino Maru Gothic ProN", "ヒラギノ丸ゴ ProN", "Rounded M+ 1c", "M PLUS Rounded 1c", "Kosugi Maru", "BIZ UDPGothic", "Meiryo", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; font-family: var(--font); color: var(--ink); line-height: 1.6;
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(155, 92, 255, .07) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+body:has(dialog[open]) { overflow: hidden; }
+button, input, select { font: inherit; color: inherit; }
+a { color: inherit; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+
+/* ===== ヘッダー ===== */
+.stripe { height: 8px; background: linear-gradient(90deg,
+  var(--blue) 0 16.66%, var(--pink) 0 33.33%, var(--orange) 0 50%,
+  var(--purple) 0 66.66%, var(--green) 0 83.33%, var(--yellow) 0 100%); }
+header.site { background: #fff; border-bottom: 2px solid var(--line); }
+.header-inner { max-width: 1200px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.site-title { margin: 0; font-size: 1.6rem; font-weight: 800; letter-spacing: .04em; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.site-logo { height: 44px; width: auto; display: block; flex: none; }
+.dots { display: inline-flex; gap: 4px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.dots i:nth-child(1) { background: var(--blue); } .dots i:nth-child(2) { background: var(--pink); }
+.dots i:nth-child(3) { background: var(--orange); } .dots i:nth-child(4) { background: var(--purple); }
+.dots i:nth-child(5) { background: var(--green); } .dots i:nth-child(6) { background: var(--yellow); }
+.search { flex: 1 1 260px; position: relative; }
+.search input {
+  width: 100%; padding: 10px 14px 10px 40px; border: 2px solid var(--line); border-radius: 999px; background: #fff; font-size: 1rem;
+}
+.search input:focus { border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px rgba(32, 164, 243, .25); }
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--sub); }
+.view-toggle { display: inline-flex; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+.view-toggle button { border: 0; background: transparent; padding: 8px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .9rem; }
+.view-toggle button svg { width: 16px; height: 16px; }
+.view-toggle button[aria-pressed="true"] { background: var(--blue); color: var(--ink); }
+
+/* ===== 絞り込み ===== */
+main { max-width: 1200px; margin: 0 auto; padding: 18px 20px 40px; }
+.filters { background: #fff; border: 2px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 10px; }
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.filter-label { font-size: .85rem; font-weight: 800; color: var(--sub); min-width: 5.5em; }
+.chip {
+  border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 12px; cursor: pointer;
+  font-size: .88rem; font-weight: 700; line-height: 1.4; transition: border-color .15s, background-color .15s;
+}
+.chip:hover { border-color: var(--c, var(--blue)); }
+.chip[aria-pressed="true"] { background: var(--c, var(--blue)); border-color: var(--c, var(--blue)); }
+.chip .count { font-weight: 400; opacity: .8; margin-left: 4px; font-size: .8em; }
+.chip.zero:not([aria-pressed="true"]) { opacity: .45; }
+.tag-list { max-height: 8.6em; overflow-y: auto; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 16px 2px 12px; }
+.result-count { font-weight: 800; }
+.toolbar .spacer { flex: 1; }
+.sort select { border: 2px solid var(--line); border-radius: 999px; padding: 5px 12px; background: #fff; font-weight: 700; cursor: pointer; }
+.btn-clear { border: 2px solid var(--pink); background: #fff; border-radius: 999px; padding: 5px 14px; font-weight: 800; cursor: pointer; }
+.btn-clear:hover { background: var(--pink); }
+
+/* ===== バッジ・タグ ===== */
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800; background: var(--c, #e7e3ef); color: var(--ink); }
+.g-blue { --c: var(--blue); } .g-pink { --c: var(--pink); } .g-orange { --c: var(--orange); } .g-purple { --c: var(--purple); }
+.g-green { --c: var(--green); } .g-yellow { --c: var(--yellow); }
+.badge.test { box-shadow: 0 0 0 2px var(--ink) inset; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.tag {
+  display: inline-block; font-size: .76rem; padding: 0 9px; border-radius: 999px; line-height: 1.7;
+  border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 18%, #fff); color: var(--ink);
+}
+.tag.more { --c: #c9c3d6; }
+
+/* ===== 一覧 ===== */
+.items { display: grid; gap: 20px; margin: 0; padding: 0; list-style: none; }
+.items.grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.items.list { grid-template-columns: 1fr; gap: 12px; }
+
+.card {
+  position: relative; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+  overflow: hidden; display: flex; flex-direction: column;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+.items > li:nth-child(6n+1) .card:hover { border-color: var(--blue); }
+.items > li:nth-child(6n+2) .card:hover { border-color: var(--pink); }
+.items > li:nth-child(6n+3) .card:hover { border-color: var(--orange); }
+.items > li:nth-child(6n+4) .card:hover { border-color: var(--purple); }
+.items > li:nth-child(6n+5) .card:hover { border-color: var(--green); }
+.items > li:nth-child(6n+6) .card:hover { border-color: var(--yellow); }
+.card:has(.open:focus-visible) { outline: 3px solid var(--purple); outline-offset: 2px; }
+.card .open:focus-visible { outline: none; }
+
+.thumb { position: relative; aspect-ratio: 16 / 9; background: #f2eee6; overflow: hidden; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fallback {
+  width: 100%; height: 100%; display: grid; place-items: center; background: var(--c, var(--purple));
+  background-image: radial-gradient(rgba(255, 255, 255, .35) 2px, transparent 2px); background-size: 16px 16px;
+}
+.fallback span {
+  font-size: 2.6rem; font-weight: 800; color: var(--ink); background: rgba(255, 255, 255, .85);
+  width: 1.8em; height: 1.8em; border-radius: 50%; display: grid; place-items: center;
+}
+.yt-mark {
+  position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(38, 34, 58, .82); display: grid; place-items: center;
+}
+.yt-mark svg { width: 14px; height: 14px; fill: #fff; margin-left: 2px; }
+
+.card-body { padding: 12px 14px 4px; display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+.card-title { margin: 0; font-size: 1.08rem; line-height: 1.4; }
+.open { all: unset; cursor: pointer; }
+.open::after { content: ""; position: absolute; inset: 0; z-index: 0; }
+.desc {
+  margin: 0; color: var(--sub); font-size: .88rem;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
+.card-actions { padding: 8px 14px 14px; display: flex; justify-content: flex-end; }
+.play {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--pink); color: var(--ink); font-weight: 800; padding: 6px 18px; border-radius: 999px;
+  border: 2px solid var(--ink); box-shadow: 0 3px 0 var(--ink); transition: transform .12s, box-shadow .12s; white-space: nowrap;
+}
+.play:hover { transform: translateY(1px); box-shadow: 0 2px 0 var(--ink); }
+.play:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+.play svg { width: 12px; height: 12px; fill: currentColor; }
+
+/* カミングスーン */
+.card.soon {
+  border: 3px dashed var(--purple); background: #fff; min-height: 220px; justify-content: center; align-items: center; text-align: center; padding: 20px;
+}
+.card.soon:hover { transform: none; box-shadow: var(--shadow); }
+.soon-title { font-size: 1.3rem; font-weight: 800; letter-spacing: .08em; margin: 10px 0 4px; }
+.soon-text { margin: 0; color: var(--sub); }
+
+/* リスト表示 */
+.items.list .card { flex-direction: row; align-items: center; }
+.items.list .thumb { flex: 0 0 150px; align-self: stretch; aspect-ratio: auto; min-height: 84px; }
+.items.list .fallback span { font-size: 1.5rem; }
+.items.list .yt-mark { width: 26px; height: 26px; right: 6px; bottom: 6px; }
+.items.list .card-body { padding: 10px 14px; gap: 5px; }
+.items.list .desc { -webkit-line-clamp: 1; }
+.items.list .card-actions { padding: 10px 14px; }
+.items.list .card.soon { min-height: 0; flex-direction: column; padding: 14px; }
+.items.list .soon-title { margin-top: 0; }
+
+/* スケルトン */
+.card.skeleton .thumb, .sk-line { background: linear-gradient(90deg, #f1ece3 0%, #faf7f1 50%, #f1ece3 100%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+.sk-line { height: 14px; border-radius: 7px; }
+.sk-line.w60 { width: 60%; } .sk-line.w90 { width: 90%; } .sk-line.w40 { width: 40%; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: 0 0; } }
+
+/* メッセージ */
+.message { background: #fff; border: 2px solid var(--line); border-radius: var(--radius); padding: 28px 20px; text-align: center; }
+.message p { margin: 0 0 12px; font-weight: 700; }
+.message.error { border-color: var(--orange); }
+.btn { border: 2px solid var(--ink); background: var(--yellow); border-radius: 999px; padding: 6px 18px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+.btn:active { transform: translateY(3px); box-shadow: none; }
+
+/* ===== 詳細モーダル ===== */
+dialog.detail {
+  border: 0; padding: 0; border-radius: 22px; width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px); background: #fff; color: var(--ink); box-shadow: 0 20px 60px rgba(30, 20, 50, .35);
+}
+dialog.detail::backdrop { background: rgba(38, 34, 58, .55); }
+.detail-inner { max-height: inherit; overflow-y: auto; }
+.detail-top { position: sticky; top: 0; z-index: 2; height: 0; }
+.close {
+  position: absolute; right: 12px; top: 12px; width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--ink);
+  background: #fff; cursor: pointer; display: grid; place-items: center; box-shadow: 0 2px 0 var(--ink);
+}
+.close svg { width: 18px; height: 18px; }
+.detail .thumb { border-radius: 0; }
+.detail-body { padding: 18px 22px 26px; display: grid; gap: 14px; }
+.detail-title { margin: 0; font-size: 1.5rem; line-height: 1.35; }
+.detail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.author { color: var(--sub); font-size: .9rem; }
+.detail-desc { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.detail .tags .tag-btn {
+  font: inherit; font-size: .85rem; padding: 2px 12px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 18%, #fff); color: var(--ink);
+}
+.detail .tags .tag-btn:hover { background: var(--c); }
+.detail-play { justify-self: start; font-size: 1.05rem; padding: 8px 26px; }
+.videos { display: grid; gap: 12px; }
+.videos h3 { margin: 0; font-size: 1rem; }
+.video { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.yt-link { font-weight: 700; }
+
+/* ===== フッター ===== */
+footer.site { text-align: center; color: var(--sub); font-size: .8rem; padding: 10px 20px 30px; }
+
+/* ===== スマホ ===== */
+@media (max-width: 600px) {
+  .header-inner { padding: 12px 14px; }
+  .site-title { font-size: 1.3rem; }
+  .site-logo { height: 36px; }
+  main { padding: 14px 12px 30px; }
+  .filter-label { min-width: 100%; }
+  .items.grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 14px; }
+  .items.list .card { display: grid; grid-template-columns: 96px 1fr; align-items: start; }
+  .items.list .thumb { min-height: 0; aspect-ratio: 1 / 1; align-self: start; margin: 10px 0 0 10px; border-radius: 10px; }
+  .items.list .card-actions { grid-column: 1 / -1; padding: 0 12px 12px; }
+  .items.list .card.soon { display: flex; }
+  .detail-body { padding: 16px 16px 22px; }
+  .detail-title { font-size: 1.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .card:hover { transform: none; }
+}
+</style>
+</head>
+<body>
+<div class="stripe" aria-hidden="true"></div>
+<header class="site">
+  <div class="header-inner">
+    <h1 class="site-title"><img class="site-logo" src="image/1.png" alt="" width="53" height="44" decoding="async">あそぶーすぶーす</h1>
+    <div class="search" role="search">
+      <label for="q" class="visually-hidden">ゲームを検索</label>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <input id="q" type="search" placeholder="タイトル・説明・タグで検索" autocomplete="off">
+    </div>
+    <div class="view-toggle" role="group" aria-label="表示の切り替え">
+      <button type="button" data-view="grid" aria-pressed="true">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>グリッド
+      </button>
+      <button type="button" data-view="list" aria-pressed="false">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="2" width="14" height="3" rx="1.5"/><rect x="1" y="6.5" width="14" height="3" rx="1.5"/><rect x="1" y="11" width="14" height="3" rx="1.5"/></svg>リスト
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="filters" aria-label="絞り込み">
+    <div class="filter-row" role="group" aria-labelledby="lbl-genre"><span class="filter-label" id="lbl-genre">ジャンル</span><span id="genre-chips" class="filter-row"></span></div>
+    <div class="filter-row" role="group" aria-labelledby="lbl-status"><span class="filter-label" id="lbl-status">ステータス</span><span id="status-chips" class="filter-row"></span></div>
+    <div class="filter-row" role="group" aria-labelledby="lbl-tag"><span class="filter-label" id="lbl-tag">タグ</span><span id="tag-chips" class="filter-row tag-list"></span></div>
+  </section>
+
+  <div class="toolbar">
+    <span class="result-count" id="result-count" aria-live="polite"></span>
+    <button type="button" class="btn-clear" id="clear-top" hidden>条件をクリア</button>
+    <span class="spacer"></span>
+    <label class="sort"><span class="visually-hidden">並び順</span>
+      <select id="sort">
+        <option value="new">新しい順</option>
+        <option value="title">タイトル順</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="list-area"></div>
+</main>
+
+<footer class="site">
+  <p>更新は数分遅れることがあります。</p>
+</footer>
+
+<dialog class="detail" id="detail" aria-labelledby="detail-title">
+  <div class="detail-inner">
+    <div class="detail-top">
+      <button type="button" class="close" id="detail-close" aria-label="閉じる" autofocus>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="detail-content"></div>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+
+// ===================== 設定(秋雨が差し替える) =====================
+const CONFIG = {
+  // 公開用シートの「ウェブに公開」(CSV)のURL。空の間はダミーデータで動く
+  CSV_URL: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRtje4TkzaedjpqTMDCkUBy66depftlBLxSZkO0Gbd9Zfr1xNv-mDwRVziQs9dqr5UC7U7TAPRmiOu4/pub?gid=1065975411&single=true&output=csv',
+  // サムネイル画像のファイル名を置くフォルダ(H列がURLでないとき)
+  THUMB_DIR: 'assets/thumbs/',
+};
+
+// ===================== 決まった値 =====================
+const GENRES = ['ゲーム', 'パズル', 'クイズ', 'その他システム'];
+const GENRE_COLOR = { 'ゲーム': 'blue', 'パズル': 'pink', 'クイズ': 'orange', 'その他システム': 'purple' };
+const STATUSES = ['公開中', 'テスト版'];
+const STATUS_COLOR = { '公開中': 'green', 'テスト版': 'yellow' };
+const TAG_COLORS = ['blue', 'pink', 'orange', 'purple', 'green', 'yellow'];
+const VIEW_KEY = 'asobooth.view';
+const HEADERS = {
+  id: 'ID', title: 'タイトル', desc: '説明', url: 'ゲームURL', youtube: 'YouTubeリンク', genre: 'ジャンル',
+  tags: 'タグ', thumb: 'サムネイル画像', status: 'ステータス', author: '作者', approvedAt: '承認日時',
+};
+
+// ===================== ダミーデータ =====================
+// [TEST] CSV_URL が空の間だけ使う。中身はすべて架空。リリース時はこのブロックごと消してよい
+const DUMMY_CSV = [ // [TEST]
+  'ID,タイトル,説明,ゲームURL,YouTubeリンク,ジャンル,タグ,サムネイル画像,ステータス,作者,承認日時',
+  'test-dice,テスト用ダミー:ダイスバトル,"【ダミー】サイコロを振って戦うゲームの説明です。\n2行目:改行がそのまま出るかの確認。\n3行目:カンマ, と ""ダブルクォート"" の確認。",https://example.com/dice/,"https://youtu.be/aaaaaaaaaaa\nhttps://www.youtube.com/watch?v=bbbbbbbbbbb",ゲーム,"ダイス,対戦,2人用,短時間",,公開中,テスト作者A,2026-12-10 12:00:00',
+  'test-puzzle,テスト用ダミー:ならべパズル,【ダミー】ブロックをならべて消すパズル。長い説明文がカードで2〜3行に省略されるかを確かめるための、わざと長めにした文章です。ここまで読めたら省略されていません。,https://example.com/puzzle/,,パズル,"1人用,短時間",,テスト版,テスト作者B,2026-12-11 09:30:00',
+  'test-quiz,テスト用ダミー:クイズ早押し,【ダミー】みんなで早押しクイズ。,https://example.com/quiz/,https://www.youtube.com/shorts/ccccccccccc,クイズ,"対戦,大人数",https://invalid.example/not-found.png,公開中,,2026-12-01 18:00:00',
+  'test-tool,テスト用ダミー:配信ツール,【ダミー】配信で使う道具。ゲームURLが空なので「遊ぶ」ボタンは出ない。,,https://example.com/not-youtube,その他システム,"ツール,配信",,公開中,テスト作者C,2026-11-20 10:00:00',
+  'test-bad-url,テスト用ダミー:危ないURL,"【ダミー】ゲームURLが javascript: なので、リンクを出さないことの確認。<b>タグ</b>も文字のまま出る。",javascript:alert(1),,ゲーム,"対戦,ダイス",javascript:alert(1),テスト版,<img src=x onerror=alert(1)>作者,2026-12-05 08:00:00',
+  'test-quiz2,テスト用ダミー:ABCクイズ,【ダミー】全角ＡＢＣで検索しても見つかるかの確認用。,https://example.com/abc/,,クイズ,"１人用,短時間",,公開中,テスト作者A,2026-11-01 08:00:00',
+].join('\n'); // [TEST]
+
+// [TEST] 動作確認用: ?debug=error で読み込み失敗、?debug=slow で読み込みを遅くする
+const DEBUG = new URLSearchParams(location.search).get('debug') || ''; // [TEST]
+
+// ===================== 小さな道具 =====================
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const c of kids.flat()) {
+    if (c == null || c === false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+
+/** 再生の三角アイコン(innerHTML を使わずに作る) */
+function playIcon() {
+  const NS = 'http://www.w3.org/2000/svg';
+  const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('viewBox', '0 0 12 12');
+  s.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(NS, 'path');
+  p.setAttribute('d', 'M2 1l9 5-9 5z');
+  s.append(p);
+  return s;
+}
+
+/** http(s) の URL だけを通す。それ以外は null */
+function safeUrl(s) {
+  const t = String(s || '').trim();
+  if (!t) return null;
+  try {
+    const u = new URL(t);
+    return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : null;
+  } catch (e) { return null; }
+}
+
+/** 全角半角・大文字小文字の違いをなくす */
+function norm(s) { return String(s || '').normalize('NFKC').toLowerCase().trim(); }
+
+function hashIndex(s, n) {
+  let x = 0;
+  for (const ch of norm(s)) x = (x * 31 + ch.codePointAt(0)) >>> 0;
+  return x % n;
+}
+
+function firstChar(s) { return Array.from(String(s || '').trim())[0] || '?'; }
+
+/** CSV を行の配列にする。カンマ・改行・ダブルクォートを含むセルに対応 */
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = '', inQ = false, i = 0;
+  if (text.charCodeAt(0) === 0xFEFF) i = 1;
+  for (; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false;
+      } else field += c;
+    } else if (c === '"' && field === '') {
+      inQ = true;
+    } else if (c === ',') {
+      row.push(field); field = '';
+    } else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); rows.push(row); row = []; field = '';
+    } else field += c;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+function splitTags(s) {
+  const seen = new Set(), out = [];
+  for (const t of String(s || '').split(/[,、，]/)) {
+    const v = t.trim();
+    if (v && !seen.has(norm(v))) { seen.add(norm(v)); out.push(v); }
+  }
+  return out;
+}
+
+function parseDate(s) {
+  const t = Date.parse(String(s || '').trim().replace(/-/g, '/'));
+  return Number.isNaN(t) ? 0 : t;
+}
+
+/** YouTube の URL から動画IDを取り出す。取り出せなければ null */
+function youtubeId(raw) {
+  const href = safeUrl(raw);
+  if (!href) return null;
+  const u = new URL(href);
+  const host = u.hostname.replace(/^(www|m)\./, '');
+  let id = null;
+  if (host === 'youtu.be') id = u.pathname.split('/')[1];
+  else if (host === 'youtube.com') {
+    if (u.pathname === '/watch') id = u.searchParams.get('v');
+    else {
+      const m = u.pathname.match(/^\/(shorts|embed)\/([^/]+)/);
+      if (m) id = m[2];
+    }
+  }
+  return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+}
+
+function thumbSrc(v) {
+  const t = String(v || '').trim();
+  if (!t) return null;
+  if (/^https?:/i.test(t)) return safeUrl(t);
+  if (/^\.+$/.test(t)) return null;
+  return CONFIG.THUMB_DIR + encodeURIComponent(t);
+}
+
+/** CSV の行 → 表示用データ */
+function rowsToItems(rows) {
+  if (!rows.length) throw new Error('CSVが空です');
+  const head = rows[0].map(x => x.trim());
+  const col = {};
+  for (const [key, name] of Object.entries(HEADERS)) col[key] = head.indexOf(name);
+  if (col.id < 0 || col.title < 0) throw new Error('CSVの見出しに ID / タイトル がありません');
+  const get = (r, key) => (col[key] >= 0 && r[col[key]] != null ? String(r[col[key]]) : '');
+
+  const items = [], seen = new Set();
+  for (const r of rows.slice(1)) {
+    const id = get(r, 'id').trim(), title = get(r, 'title').trim();
+    if (!id || !title || seen.has(id)) continue;
+    seen.add(id);
+    const tags = splitTags(get(r, 'tags'));
+    const desc = get(r, 'desc').replace(/\r\n?/g, '\n').trim();
+    const youtube = get(r, 'youtube').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    items.push({
+      id, title, desc, tags, youtube,
+      url: safeUrl(get(r, 'url')),
+      genre: get(r, 'genre').trim(),
+      status: get(r, 'status').trim(),
+      author: get(r, 'author').trim(),
+      thumb: thumbSrc(get(r, 'thumb')),
+      approvedAt: parseDate(get(r, 'approvedAt')),
+      tagKeys: tags.map(norm),
+      hasVideo: youtube.some(x => safeUrl(x)),
+      searchText: norm([title, desc, tags.join(' ')].join('\n')),
+    });
+  }
+  return items;
+}
+
+// ===================== 状態 =====================
+const state = {
+  items: [], loaded: false, error: false,
+  q: '', genre: '', status: '', tags: [], sort: 'new', view: 'grid',
+};
+
+function readUrl() {
+  const p = new URLSearchParams(location.search);
+  state.q = p.get('q') || '';
+  state.genre = GENRES.includes(p.get('genre')) ? p.get('genre') : '';
+  state.status = STATUSES.includes(p.get('status')) ? p.get('status') : '';
+  state.tags = [...new Set(p.getAll('tag').map(t => t.trim()).filter(Boolean))];
+  state.sort = p.get('sort') === 'title' ? 'title' : 'new';
+}
+
+function writeUrl() {
+  const p = new URLSearchParams();
+  if (state.q) p.set('q', state.q);
+  if (state.genre) p.set('genre', state.genre);
+  if (state.status) p.set('status', state.status);
+  for (const t of state.tags) p.append('tag', t);
+  if (state.sort !== 'new') p.set('sort', state.sort);
+  const qs = p.toString();
+  history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  lastSearch = location.search;
+}
+
+function hasFilter() { return !!(state.q.trim() || state.genre || state.status || state.tags.length); }
+
+function matches(item, tags) {
+  if (state.genre && item.genre !== state.genre) return false;
+  if (state.status && item.status !== state.status) return false;
+  for (const t of tags) if (!item.tagKeys.includes(norm(t))) return false;
+  const words = norm(state.q).split(/\s+/).filter(Boolean);
+  for (const w of words) if (!item.searchText.includes(w)) return false;
+  return true;
+}
+
+function filtered() {
+  const list = state.items.filter(it => matches(it, state.tags));
+  if (state.sort === 'title') list.sort((a, b) => a.title.localeCompare(b.title, 'ja'));
+  else list.sort((a, b) => b.approvedAt - a.approvedAt || a.title.localeCompare(b.title, 'ja'));
+  return list;
+}
+
+// ===================== 描画 =====================
+const $ = id => document.getElementById(id);
+const listArea = $('list-area');
+
+function chip(label, pressed, color, onclick, count) {
+  return h('button', {
+    type: 'button', class: 'chip' + (count === 0 ? ' zero' : '') + (color ? ' g-' + color : ''),
+    'aria-pressed': pressed ? 'true' : 'false', onclick,
+  }, label, count != null ? h('span', { class: 'count', text: count }) : null);
+}
+
+function renderFilters() {
+  const g = $('genre-chips');
+  g.replaceChildren(
+    chip('すべて', !state.genre, null, () => setFilter({ genre: '' })),
+    ...GENRES.map(x => chip(x, state.genre === x, GENRE_COLOR[x], () => setFilter({ genre: state.genre === x ? '' : x }))),
+  );
+  const s = $('status-chips');
+  s.replaceChildren(
+    chip('すべて', !state.status, null, () => setFilter({ status: '' })),
+    ...STATUSES.map(x => chip(x, state.status === x, STATUS_COLOR[x], () => setFilter({ status: state.status === x ? '' : x }))),
+  );
+
+  // タグ一覧はデータから作る。数は「そのタグも足したときの件数」
+  const all = new Map();
+  for (const it of state.items) it.tags.forEach((t, i) => {
+    const k = it.tagKeys[i];
+    if (!all.has(k)) all.set(k, { label: t, total: 0 });
+    all.get(k).total++;
+  });
+  for (const t of state.tags) if (!all.has(norm(t))) all.set(norm(t), { label: t, total: 0 });
+  const selected = new Set(state.tags.map(norm));
+  const tagEls = [...all.entries()]
+    .sort((a, b) => b[1].total - a[1].total || a[1].label.localeCompare(b[1].label, 'ja'))
+    .map(([k, { label }]) => {
+      const on = selected.has(k);
+      const count = state.items.filter(it => matches(it, on ? state.tags : [...state.tags, label])).length;
+      return chip(label, on, TAG_COLORS[hashIndex(label, TAG_COLORS.length)], () => toggleTag(label), count);
+    });
+  $('tag-chips').replaceChildren(...(tagEls.length ? tagEls : [h('span', { class: 'author', text: state.loaded ? 'タグはまだありません' : '読み込み中…' })]));
+
+  $('q').value !== state.q && ($('q').value = state.q);
+  $('sort').value = state.sort;
+  for (const b of document.querySelectorAll('.view-toggle button')) b.setAttribute('aria-pressed', String(b.dataset.view === state.view));
+  $('clear-top').hidden = !hasFilter();
+}
+
+function badges(item) {
+  return h('div', { class: 'badges' },
+    item.genre ? h('span', { class: 'badge' + (GENRE_COLOR[item.genre] ? ' g-' + GENRE_COLOR[item.genre] : ''), text: item.genre }) : null,
+    STATUS_COLOR[item.status] ? h('span', { class: 'badge g-' + STATUS_COLOR[item.status] + (item.status === 'テスト版' ? ' test' : ''), text: item.status }) : null,
+  );
+}
+
+function thumbEl(item, withMark) {
+  const fallback = () => h('div', { class: 'fallback g-' + (GENRE_COLOR[item.genre] || 'purple'), 'aria-hidden': 'true' },
+    h('span', { text: firstChar(item.title) }));
+  const box = h('div', { class: 'thumb' });
+  if (item.thumb) {
+    const img = h('img', { src: item.thumb, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
+    img.addEventListener('error', () => img.replaceWith(fallback()), { once: true });
+    box.append(img);
+  } else box.append(fallback());
+  if (withMark && item.hasVideo) {
+    const mark = h('span', { class: 'yt-mark', title: '紹介動画あり' }, playIcon(), h('span', { class: 'visually-hidden', text: '紹介動画あり' }));
+    box.append(mark);
+  }
+  return box;
+}
+
+function playLink(item, extraClass) {
+  if (!item.url) return null;
+  return h('a', {
+    class: 'play' + (extraClass ? ' ' + extraClass : ''), href: item.url, target: '_blank', rel: 'noopener noreferrer',
+    'aria-label': item.title + ' を遊ぶ(新しいタブ)',
+  }, playIcon(), '遊ぶ');
+}
+
+function card(item) {
+  const shown = item.tags.slice(0, 3);
+  const rest = item.tags.length - shown.length;
+  const tagList = item.tags.length ? h('ul', { class: 'tags', 'aria-label': 'タグ' },
+    shown.map(t => h('li', { class: 'tag g-' + TAG_COLORS[hashIndex(t, TAG_COLORS.length)], text: t })),
+    rest > 0 ? h('li', { class: 'tag more', text: '+' + rest, title: item.tags.slice(3).join(', ') }) : null,
+  ) : null;
+  const firstLine = item.desc.split('\n')[0];
+  return h('li', {},
+    h('article', { class: 'card' },
+      thumbEl(item, true),
+      h('div', { class: 'card-body' },
+        h('h2', { class: 'card-title' },
+          h('button', { type: 'button', class: 'open', 'data-id': item.id, text: item.title, onclick: () => openDetail(item.id) })),
+        h('p', { class: 'desc', text: state.view === 'list' ? firstLine : item.desc }),
+        badges(item),
+        tagList,
+      ),
+      item.url ? h('div', { class: 'card-actions' }, playLink(item)) : null,
+    ),
+  );
+}
+
+function comingSoon() {
+  return h('li', {},
+    h('div', { class: 'card soon', 'aria-label': 'カミングスーン' },
+      h('div', { class: 'dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'), h('i'), h('i')),
+      h('p', { class: 'soon-title', text: 'COMING SOON' }),
+      h('p', { class: 'soon-text', text: '次のゲームを準備中!' }),
+    ),
+  );
+}
+
+function skeletons(n) {
+  const ul = h('ul', { class: 'items ' + state.view, 'aria-busy': 'true', 'aria-label': '読み込み中' });
+  for (let i = 0; i < n; i++) {
+    ul.append(h('li', {}, h('div', { class: 'card skeleton', 'aria-hidden': 'true' },
+      h('div', { class: 'thumb' }),
+      h('div', { class: 'card-body' }, h('div', { class: 'sk-line w60' }), h('div', { class: 'sk-line w90' }), h('div', { class: 'sk-line w40' })),
+    )));
+  }
+  return ul;
+}
+
+function renderList() {
+  renderFilters();
+  if (state.error) {
+    $('result-count').textContent = '';
+    listArea.replaceChildren(h('div', { class: 'message error', role: 'alert' },
+      h('p', { text: '読み込めませんでした。時間をおいて再読み込みしてください。' }),
+      h('button', { type: 'button', class: 'btn', text: '再読み込み', onclick: () => location.reload() }),
+    ));
+    return;
+  }
+  if (!state.loaded) {
+    $('result-count').textContent = '読み込み中…';
+    listArea.replaceChildren(skeletons(6));
+    return;
+  }
+  const list = filtered();
+  $('result-count').textContent = list.length + '件';
+  if (!list.length) {
+    listArea.replaceChildren(h('div', { class: 'message' },
+      h('p', { text: hasFilter() ? '見つかりませんでした。' : 'まだ載っているゲームがありません。' }),
+      hasFilter() ? h('button', { type: 'button', class: 'btn', text: '条件をクリア', onclick: clearFilters }) : null,
+    ));
+    return;
+  }
+  const ul = h('ul', { class: 'items ' + state.view }, list.map(card));
+  if (!hasFilter()) ul.append(comingSoon());
+  listArea.replaceChildren(ul);
+}
+
+// ===================== 操作 =====================
+function setFilter(patch) {
+  Object.assign(state, patch);
+  writeUrl();
+  renderList();
+}
+function toggleTag(label) {
+  const k = norm(label);
+  const has = state.tags.some(t => norm(t) === k);
+  setFilter({ tags: has ? state.tags.filter(t => norm(t) !== k) : [...state.tags, label] });
+}
+function clearFilters() {
+  setFilter({ q: '', genre: '', status: '', tags: [] });
+  $('q').value = '';
+}
+
+$('q').addEventListener('input', e => setFilter({ q: e.target.value }));
+$('sort').addEventListener('change', e => setFilter({ sort: e.target.value === 'title' ? 'title' : 'new' }));
+$('clear-top').addEventListener('click', clearFilters);
+for (const b of document.querySelectorAll('.view-toggle button')) {
+  b.addEventListener('click', () => {
+    state.view = b.dataset.view === 'list' ? 'list' : 'grid';
+    try { localStorage.setItem(VIEW_KEY, state.view); } catch (e) { /* 保存できなくても動く */ }
+    renderList();
+  });
+}
+
+// ===================== 詳細モーダル =====================
+const dialog = $('detail');
+let lastOpenerId = null; // 閉じたあと、フォーカスを戻すカードのID
+let openId = null;
+
+function openDetail(id) {
+  lastOpenerId = id;
+  location.hash = 'game=' + encodeURIComponent(id); // hashchange で開く
+}
+
+function hashId() {
+  const m = location.hash.match(/^#game=(.+)$/);
+  if (!m) return null;
+  try { return decodeURIComponent(m[1]); } catch (e) { return null; }
+}
+
+function videoSection(item) {
+  if (!item.youtube.length) return null;
+  const blocks = [];
+  item.youtube.forEach((raw, i) => {
+    const vid = youtubeId(raw);
+    if (vid) {
+      blocks.push(h('div', { class: 'video' }, h('iframe', {
+        src: 'https://www.youtube-nocookie.com/embed/' + vid,
+        title: item.title + ' 紹介動画' + (item.youtube.length > 1 ? ' ' + (i + 1) : ''),
+        allow: 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
+        allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin', loading: 'lazy',
+      })));
+    } else {
+      const href = safeUrl(raw);
+      if (href) blocks.push(h('p', {}, h('a', { class: 'yt-link', href, target: '_blank', rel: 'noopener noreferrer', text: 'YouTubeで見る' })));
+    }
+  });
+  if (!blocks.length) return null;
+  return h('section', { class: 'videos' }, h('h3', { text: '紹介動画' }), blocks);
+}
+
+function renderDetail(item) {
+  const tags = item.tags.length ? h('ul', { class: 'tags', 'aria-label': 'タグ(押すとこのタグで絞り込み)' },
+    item.tags.map(t => h('li', {}, h('button', {
+      type: 'button', class: 'tag-btn g-' + TAG_COLORS[hashIndex(t, TAG_COLORS.length)], text: '# ' + t,
+      onclick: () => {
+        state.q = ''; state.genre = ''; state.status = ''; state.tags = [t];
+        $('q').value = '';
+        writeUrl(); renderList();
+        dialog.close();
+        $('list-area').scrollIntoView({ block: 'start' });
+      },
+    }))),
+  ) : null;
+
+  $('detail-content').replaceChildren(
+    thumbEl(item, false),
+    h('div', { class: 'detail-body' },
+      h('h2', { class: 'detail-title', id: 'detail-title', text: item.title }),
+      h('div', { class: 'detail-meta' }, badges(item), item.author ? h('span', { class: 'author', text: '作者: ' + item.author }) : null),
+      playLink(item, 'detail-play'),
+      h('p', { class: 'detail-desc', text: item.desc }),
+      tags,
+      videoSection(item), // 動画は詳細を開いたときに初めて作る
+    ),
+  );
+}
+
+function syncHash() {
+  const id = hashId();
+  if (!id) { if (dialog.open) dialog.close(); return; }
+  if (!state.loaded) return; // 読み込み後にもう一度呼ぶ
+  const item = state.items.find(it => it.id === id);
+  if (!item) { history.replaceState(history.state, '', location.pathname + location.search); if (dialog.open) dialog.close(); return; }
+  if (openId === id && dialog.open) return;
+  openId = id;
+  renderDetail(item);
+  if (!dialog.open) dialog.showModal();
+  $('detail-close').focus();
+  dialog.querySelector('.detail-inner').scrollTop = 0;
+}
+
+dialog.addEventListener('close', () => {
+  openId = null;
+  $('detail-content').replaceChildren(); // 動画の再生を止める
+  if (hashId()) history.replaceState(history.state, '', location.pathname + location.search);
+  if (lastOpenerId) {
+    const btn = [...document.querySelectorAll('.card .open')].find(b => b.dataset.id === lastOpenerId);
+    if (btn) btn.focus();
+  }
+  lastOpenerId = null;
+});
+$('detail-close').addEventListener('click', () => dialog.close());
+dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); }); // 外側クリック
+window.addEventListener('hashchange', syncHash);
+let lastSearch = location.search;
+window.addEventListener('popstate', () => { // 戻る・進むで絞り込みが変わったときだけ描き直す
+  if (location.search === lastSearch) return;
+  lastSearch = location.search;
+  readUrl(); renderList();
+});
+
+// ===================== 読み込み =====================
+async function loadText() {
+  if (DEBUG === 'slow') await new Promise(r => setTimeout(r, 2500)); // [TEST]
+  if (DEBUG === 'error') throw new Error('debug=error'); // [TEST]
+  if (!CONFIG.CSV_URL) { // [TEST] URL未設定の間はダミーデータ
+    await new Promise(r => setTimeout(r, 400)); // [TEST] スケルトンが見えるように少し待つ
+    return DUMMY_CSV; // [TEST]
+  }
+  const res = await fetch(CONFIG.CSV_URL, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.text();
+}
+
+async function load() {
+  try {
+    state.items = rowsToItems(parseCSV(await loadText()));
+    state.loaded = true;
+  } catch (e) {
+    state.error = true;
+  }
+  renderList();
+  syncHash();
+}
+
+try { state.view = localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'; } catch (e) { state.view = 'grid'; }
+readUrl();
+renderList();
+load();
+</script>
+</body>
+</html>
