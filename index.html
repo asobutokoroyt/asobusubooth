@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="image/apple-touch-icon.png">
 <style>
 :root {
-  --blue: #20A4F3; --pink: #FF3C9E; --orange: #FF8A1F; --purple: #9B5CFF; --green: #86D63A; --yellow: #FFD93D;
+  --blue: #20A4F3; --pink: #FF3C9E; --orange: #FF8A1F; --purple: #9B5CFF; --green: #86D63A; --yellow: #FFD93D; --teal: #14D9A8;
   --ink: #26223a; --sub: #5b566e; --bg: #fffaf2; --card: #ffffff; --line: #ece4d6;
   --radius: 18px;
   --shadow: 0 3px 10px rgba(70, 45, 20, .08);
@@ -33,8 +33,8 @@ a { color: inherit; }
 
 /* ===== ヘッダー ===== */
 .stripe { height: 8px; background: linear-gradient(90deg,
-  var(--blue) 0 16.66%, var(--pink) 0 33.33%, var(--orange) 0 50%,
-  var(--purple) 0 66.66%, var(--green) 0 83.33%, var(--yellow) 0 100%); }
+  var(--blue) 0 14.28%, var(--pink) 0 28.57%, var(--orange) 0 42.86%,
+  var(--purple) 0 57.14%, var(--green) 0 71.43%, var(--yellow) 0 85.71%, var(--teal) 0 100%); }
 header.site { background: #fff; border-bottom: 2px solid var(--line); }
 .header-inner { max-width: 1200px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .site-title { margin: 0; font-size: 1.6rem; font-weight: 800; letter-spacing: .04em; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
@@ -44,6 +44,7 @@ header.site { background: #fff; border-bottom: 2px solid var(--line); }
 .dots i:nth-child(1) { background: var(--blue); } .dots i:nth-child(2) { background: var(--pink); }
 .dots i:nth-child(3) { background: var(--orange); } .dots i:nth-child(4) { background: var(--purple); }
 .dots i:nth-child(5) { background: var(--green); } .dots i:nth-child(6) { background: var(--yellow); }
+.dots i:nth-child(7) { background: var(--teal); }
 .search { flex: 1 1 260px; position: relative; }
 .search input {
   width: 100%; padding: 10px 14px 10px 40px; border: 2px solid var(--line); border-radius: 999px; background: #fff; font-size: 1rem;
@@ -80,7 +81,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 18px 20px 40px; }
 .badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .badge { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800; background: var(--c, #e7e3ef); color: var(--ink); }
 .g-blue { --c: var(--blue); } .g-pink { --c: var(--pink); } .g-orange { --c: var(--orange); } .g-purple { --c: var(--purple); }
-.g-green { --c: var(--green); } .g-yellow { --c: var(--yellow); }
+.g-green { --c: var(--green); } .g-yellow { --c: var(--yellow); } .g-teal { --c: var(--teal); }
 .badge.test { box-shadow: 0 0 0 2px var(--ink) inset; }
 .tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
 .tag {
@@ -100,12 +101,13 @@ main { max-width: 1200px; margin: 0 auto; padding: 18px 20px 40px; }
   transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
 .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
-.items > li:nth-child(6n+1) .card:hover { border-color: var(--blue); }
-.items > li:nth-child(6n+2) .card:hover { border-color: var(--pink); }
-.items > li:nth-child(6n+3) .card:hover { border-color: var(--orange); }
-.items > li:nth-child(6n+4) .card:hover { border-color: var(--purple); }
-.items > li:nth-child(6n+5) .card:hover { border-color: var(--green); }
-.items > li:nth-child(6n+6) .card:hover { border-color: var(--yellow); }
+.items > li:nth-child(7n+1) .card:hover { border-color: var(--blue); }
+.items > li:nth-child(7n+2) .card:hover { border-color: var(--pink); }
+.items > li:nth-child(7n+3) .card:hover { border-color: var(--orange); }
+.items > li:nth-child(7n+4) .card:hover { border-color: var(--purple); }
+.items > li:nth-child(7n+5) .card:hover { border-color: var(--green); }
+.items > li:nth-child(7n+6) .card:hover { border-color: var(--yellow); }
+.items > li:nth-child(7n+7) .card:hover { border-color: var(--teal); }
 .card:has(.open:focus-visible) { outline: 3px solid var(--purple); outline-offset: 2px; }
 .card .open:focus-visible { outline: none; }
 
@@ -305,7 +307,7 @@ const GENRES = ['ゲーム', 'パズル', 'クイズ', 'その他システム'];
 const GENRE_COLOR = { 'ゲーム': 'blue', 'パズル': 'pink', 'クイズ': 'orange', 'その他システム': 'purple' };
 const STATUSES = ['公開中', 'テスト版'];
 const STATUS_COLOR = { '公開中': 'green', 'テスト版': 'yellow' };
-const TAG_COLORS = ['blue', 'pink', 'orange', 'purple', 'green', 'yellow'];
+const TAG_COLORS = ['blue', 'pink', 'orange', 'purple', 'green', 'yellow', 'teal'];
 const VIEW_KEY = 'asobooth.view';
 const HEADERS = {
   id: 'ID', title: 'タイトル', desc: '説明', url: 'ゲームURL', youtube: 'YouTubeリンク', genre: 'ジャンル',
@@ -623,7 +625,7 @@ function card(item) {
 function comingSoon() {
   return h('li', {},
     h('div', { class: 'card soon', 'aria-label': 'カミングスーン' },
-      h('div', { class: 'dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'), h('i'), h('i')),
+      h('div', { class: 'dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'), h('i'), h('i'), h('i')),
       h('p', { class: 'soon-title', text: 'COMING SOON' }),
       h('p', { class: 'soon-text', text: '次のゲームを準備中!' }),
     ),
